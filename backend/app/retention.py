@@ -30,6 +30,22 @@ def purge_old_uploads(db) -> int:
     return removed
 
 
+def purge_leftovers(max_age_hours: int = 24) -> int:
+    """Removes pieces of uploads that were never finished (.part-*) and export files left behind
+    by a failed download. They are hidden from the app, so nothing else ever deletes them."""
+    cutoff = time.time() - max_age_hours * 3600
+    removed = 0
+    found = list((settings.data_dir / "packages").glob("*/blobs/.part-*")) + list((settings.data_dir / "tmp").glob("*"))
+    for f in found:
+        try:
+            if f.is_file() and f.stat().st_mtime < cutoff:
+                f.unlink()
+                removed += 1
+        except OSError:
+            pass
+    return removed
+
+
 def purge_package(pid: int) -> None:
     from . import filestore
     filestore.remove_all(pid)

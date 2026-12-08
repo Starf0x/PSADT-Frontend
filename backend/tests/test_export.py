@@ -159,3 +159,34 @@ def test_export_counter(authed, toolkit):
     authed.put(f"/api/packages/{pid}", json=data)
     authed.get(f"/api/packages/{pid}/export/intunewin")
     assert authed.get("/api/stats").json()["total"] == 2  # a new version is a new package
+
+
+def test_detection_header_stays_one_line():
+    """A line break in the app name must not turn into a line of PowerShell code."""
+    text = generate_detection(default_package("X\nWrite-Host PWNED"))
+    assert "\nWrite-Host PWNED" not in text
+    assert text.startswith("# Intune detection script for X Write-Host PWNED")
+
+
+def test_log_path_rejects_smart_quotes():
+    from pydantic import ValidationError
+    data = default_package("Demo").model_dump()
+    data["app"]["log_path"] = "C:\\Logs\u2019x"
+    with pytest.raises(ValidationError):
+        PackageData.model_validate(data)
+
+
+def test_purge_leftovers(tmp_path, monkeypatch):
+    import os
+    from app.retention import purge_leftovers
+    monkeypatch.setattr(settings, "data_dir", tmp_path)
+    blobs = tmp_path / "packages" / "1" / "blobs"
+    blobs.mkdir(parents=True)
+    (tmp_path / "tmp").mkdir()
+    old_part, new_part, blob, old_tmp = blobs / ".part-a", blobs / ".part-b", blobs / "abc", tmp_path / "tmp" / "x.zip"
+    for f in (old_part, new_part, blob, old_tmp):
+        f.write_bytes(b"x")
+    for f in (old_part, blob, old_tmp):
+        os.utime(f, (1, 1))
+    assert purge_leftovers() == 2
+    assert not old_part.exists() and not old_tmp.exists() and new_part.exists() and blob.exists()

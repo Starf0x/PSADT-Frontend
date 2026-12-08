@@ -3,6 +3,11 @@
 Plain-language notes for each version, newest first. The app shows these on the System page.
 Every version gets a "## x.y.z" heading; keep the lines short and write for people, not programmers.
 
+## 0.4.33
+- Security: a line break in an application name could end up as a line of code in the Intune detection script. The name is now always kept on one line.
+- The log folder no longer accepts curly quotes (‘ ’), which PowerShell reads as a normal quote and which broke the package's config file.
+- Unfinished uploads and export files left behind by a failed download are now cleaned up automatically after a day, so they no longer fill the disk.
+
 ## 0.4.22
 - Behind the scenes: the build tools were updated (Vite 8). Nothing changes in how the app works.
 

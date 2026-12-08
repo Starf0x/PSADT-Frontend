@@ -31,7 +31,7 @@ async def lifespan(app: FastAPI):
 
 async def _purge_loop():
     """Hourly: remove old uploads (retention on the System page) and send the daily usage check-in."""
-    from .retention import purge_old_uploads
+    from .retention import purge_leftovers, purge_old_uploads
 
     from .usage import report_once
 
@@ -39,6 +39,7 @@ async def _purge_loop():
         try:
             with dbmod.SessionLocal() as db:
                 purge_old_uploads(db)
+            purge_leftovers()
         except Exception as e:  # noqa: BLE001 - keep the loop alive
             print(f"[psadt-frontend] upload cleanup failed: {e}", flush=True)
         try:
