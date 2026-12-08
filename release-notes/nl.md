@@ -1,5 +1,10 @@
 # Wat is er nieuw
 
+## 0.4.33
+- Beveiliging: een regeleinde in de naam van een applicatie kon als regel code in het Intune-detectiescript terechtkomen. De naam blijft nu altijd op één regel.
+- De logmap accepteert geen gekrulde aanhalingstekens (‘ ’) meer. PowerShell leest die als gewone quote, waardoor het configbestand van het pakket kapotging.
+- Onafgemaakte uploads en exportbestanden die achterbleven na een mislukte download worden nu na een dag automatisch opgeruimd, zodat ze de schijf niet meer vullen.
+
 ## 0.4.22
 - Achter de schermen: de bouwtools zijn bijgewerkt (Vite 8). Aan de werking van de app verandert niets.
 

@@ -176,7 +176,11 @@ def export(pid: int, fmt: str, tasks: BackgroundTasks, db: Session = Depends(get
     os.close(fd)
     zip_path = Path(name)
     log_path = pkg.data.get("app", {}).get("log_path") or get_setting(db, "log_path", "")
-    build_zip(settings.toolkit_zip, script, filestore.entries(pid), zip_path, log_path)
+    try:
+        build_zip(settings.toolkit_zip, script, filestore.entries(pid), zip_path, log_path)
+    except Exception:
+        zip_path.unlink(missing_ok=True)  # don't leave a half-built export behind
+        raise
     if after_export:
         tasks.add_task(purge_package, pid)
     if fmt == "zip":
@@ -184,8 +188,10 @@ def export(pid: int, fmt: str, tasks: BackgroundTasks, db: Session = Depends(get
         tasks.add_task(_cleanup, zip_path)
         return FileResponse(zip_path, filename=f"{_slug(pkg)}.zip", media_type="application/zip")
     out = zip_path.with_suffix(".intunewin")
-    build_intunewin(zip_path, out)
-    zip_path.unlink()
+    try:
+        build_intunewin(zip_path, out)
+    finally:
+        zip_path.unlink(missing_ok=True)
     _count(db, pkg, user, fmt)
     tasks.add_task(_cleanup, out)
     return FileResponse(out, filename=f"{_slug(pkg)}.intunewin", media_type="application/octet-stream")

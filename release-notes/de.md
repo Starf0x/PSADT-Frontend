@@ -1,5 +1,10 @@
 # Was ist neu
 
+## 0.4.33
+- Sicherheit: Ein Zeilenumbruch im Namen einer Anwendung konnte als Codezeile im Intune-Erkennungsskript landen. Der Name bleibt jetzt immer auf einer Zeile.
+- Der Log-Ordner akzeptiert keine typografischen Anführungszeichen (‘ ’) mehr. PowerShell liest sie als normales Anführungszeichen, wodurch die Konfigurationsdatei des Pakets kaputtging.
+- Nicht abgeschlossene Uploads und Exportdateien, die nach einem fehlgeschlagenen Download zurückblieben, werden jetzt nach einem Tag automatisch entfernt und füllen die Festplatte nicht mehr.
+
 ## 0.4.22
 - Hinter den Kulissen: die Build-Werkzeuge wurden aktualisiert (Vite 8). An der Bedienung der App ändert sich nichts.
 

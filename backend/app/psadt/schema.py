@@ -140,7 +140,7 @@ class Phases(BaseModel):
     post: list[Step] = []
 
 
-LOG_PATH_PATTERN = r"^$|^[^'\r\n\"`]{3,260}$"
+LOG_PATH_PATTERN = r"^$|^[^'\r\n\"`\u2018\u2019\u201a\u201b]{3,260}$"  # PowerShell also reads ‘ ’ ‚ ‛ as a quote
 
 
 class AppInfo(BaseModel):
